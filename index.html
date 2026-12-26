@@ -15,13 +15,9 @@
 <body>
 <main>
   <header><img width="48" height="48" alt="" src="icon-192.png"><h1>Daily Red</h1></header>
-  <section id="install" hidden>
-    <h2>Add to Home Screen</h2>
-    <p>In Safari, tap <b>Share → Add to Home Screen</b>. Open the new icon before transferring your record.</p>
-  </section>
-  <section>
-    <h2 id="heading">Set up this device</h2>
-    <p id="hint">In your old app, tap <b>Copy transfer</b> beside Recent matches. Paste the code below, or use your private install link to start fresh.</p>
+  <section id="manual" hidden>
+    <h2 id="heading">Update or restore</h2>
+    <p id="hint">Paste your backup or use Copy transfer in your old app.</p>
     <label for="code">Transfer code, backup or private link</label>
     <textarea id="code" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste here"></textarea>
     <div id="local" hidden>
@@ -29,12 +25,12 @@
       <input type="file" id="folder" webkitdirectory multiple>
       <small>Only required files are read. They stay on this device.</small>
     </div>
-    <button id="start" disabled>Set up Daily Red</button>
-    <progress hidden max="1" value="0"></progress>
-    <p role="status" id="status">Preparing offline storage…</p>
-    <a href="./" id="back" hidden>Back to Daily Red</a>
+    <button id="start" disabled>Apply</button>
+    <a href="./" id="back">Back to Daily Red</a>
   </section>
-  <small>Keep transfer codes private. Your record is saved on this device.</small>
+  <progress hidden max="1" value="0"></progress>
+  <p role="status" id="status">Opening Daily Red…</p>
+  <a id="recover" href="./?setup=1" hidden>Transfer or restore</a>
 </main>
 </body>
 </html>

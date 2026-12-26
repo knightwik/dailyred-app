@@ -1,3 +1,5 @@
+import {launchSource} from './handoff.js';
+launchSource();
 const status = document.getElementById('offline-status');
 status.dataset.ready='true';
 status.hidden=true;

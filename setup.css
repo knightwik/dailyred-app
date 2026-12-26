@@ -5,7 +5,12 @@ header{display:flex;gap:14px;align-items:center;margin-bottom:24px}
 h1,h2,p{margin:0}
 h1{font-size:28px;letter-spacing:-.8px}h2{font-size:19px}
 section{background:#262134;border:1px solid #493b60;border-radius:18px;padding:20px;margin-bottom:16px}
-#install{background:#312644}
+[hidden]{display:none!important}
+#recover{display:inline-block;padding:12px 0;font-weight:600}
+main:has(#manual[hidden]){min-height:85svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+main:has(#manual[hidden]) header{margin-bottom:8px}
+main:has(#manual[hidden]) progress{max-width:265px}
+main:has(#manual[hidden]) #status{max-width:32ch}
 p{margin-top:10px;color:#d1c8e1;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:20px 0 6px}
 #folder{display:block;width:100%;margin:0 0 6px;font:15px system-ui;color:#d1c8e1}

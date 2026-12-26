@@ -1,3 +1,6 @@
+import {launchSource,homeScreenSource,inSafari} from './handoff.js';
+const source = launchSource();
+const manual = new URLSearchParams(location.search).has('setup');
 const $ = id => document.getElementById(id);
 const start = $('start'), code = $('code'), status = $('status'), progress = document.querySelector('progress');
 const folder = $('folder');
@@ -6,9 +9,7 @@ const root = new URL('./',location.href);
 const pointer = new URL('active-install',root).href;
 const prefix = 'dr-files:' + root.pathname + ':';
 const keys = ['stats','match-history','speed','volume','muted','landscape-touch'];
-const phone = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-const inSafari = phone && !navigator.standalone && !matchMedia('(display-mode:standalone)').matches;
-$('install').hidden = !inSafari;
+$('manual').hidden = !manual;
 let storage, installed, release;
 async function prepare(){
   if(!navigator.serviceWorker || !window.caches) throw Error('Use a regular Safari or Chrome window with storage enabled.');
@@ -21,7 +22,7 @@ async function prepare(){
   if(installed){
     const cache = await caches.open(installed);
     const complete = (await cache.keys()).length >= release.files.length && await cache.match(new URL('index.html',root).href);
-    if(complete && !location.search.includes('setup')) return location.reload();
+    if(complete && !manual) return location.reload();
     if(complete) {
       $('heading').textContent = 'Update or restore';
       $('hint').textContent = 'Paste a new private link to update the files, or a backup to restore your record. Updates keep your current stats.';
@@ -32,10 +33,21 @@ async function prepare(){
       $('hint').textContent = 'Some files are missing. Select the game files again to repair them. Your stats stay on this device.';
     }
   }
+  if(!manual){
+    const address = source || await homeScreenSource();
+    if(address){
+      start.disabled = false;
+      code.value = address;
+      return apply(true);
+    }
+    status.textContent = 'Open your private launch link once on this device to load Daily Red.';
+    $('recover').hidden=false;
+    return;
+  }
   status.textContent = '';
   start.disabled = false;
 }
-prepare().catch(()=>{status.textContent='Could not prepare storage. Check your connection and reopen the app.';});
+prepare().catch(()=>{status.textContent='Could not open Daily Red. Check your connection and reopen the app.'; $('recover').hidden=manual;});
 
 function checkedData(data){
   const invalid = ()=>{throw Error('Invalid backup. Copy the transfer again.');};
@@ -111,7 +123,7 @@ async function install(source,local){
         if(id!==hash) throw Error('File version mismatch. Reopen the app online and try again.');
         await cache.put(new URL(path,root).href,new Response(bytes,{headers:{'Content-Type':type,'Referrer-Policy':'no-referrer'}}));
         progress.value++;
-        status.textContent='Installing '+progress.value+' of '+progress.max;
+        status.textContent='Loading Daily Red · '+Math.round(100*progress.value/progress.max)+'%';
       }
     };
     await Promise.all([worker(),worker(),worker()]);
@@ -122,7 +134,8 @@ async function install(source,local){
     throw error;
   } finally { clearTimeout(timer); }
 }
-start.onclick = async()=>{
+start.onclick = () => apply(false);
+async function apply(automatic){
   start.disabled=true;
   let staged;
   try {
@@ -133,7 +146,7 @@ start.onclick = async()=>{
     if(packet.format!=='dailyred-1') throw Error('That is not a Daily Red transfer.');
     const data=packet.data ? checkedData(packet.data) : {};
     if(!local && !packet.source && !installed) throw Error('Choose your web folder with this backup, or install from your private link first.');
-    if(inSafari && !confirm('Safari and Home Screen can have separate storage. Continue in Safari only?')) return;
+    if(!automatic && inSafari && !confirm('Safari and Home Screen can have separate storage. Continue in Safari only?')) return;
     const before = Object.fromEntries(Object.keys(data).map(k=>[k,localStorage.getItem('dailyred-'+k)]));
     const replace = ['stats','match-history'].some(k=>before[k] && data[k]!==before[k]);
     if(replace && !confirm('Replace the existing Daily Red record on this device with the pasted backup?')) return;
@@ -153,6 +166,7 @@ start.onclick = async()=>{
     location.replace(root.href);
   } catch(error) {
     if(staged) await caches.delete(staged);
+    if(automatic) $('recover').hidden=false;
     progress.hidden=true;
     status.textContent = error instanceof SyntaxError ? 'Incomplete transfer. Copy the entire code again.' :
       error instanceof TypeError || error.name==='AbortError' ? 'Could not reach your private link. Keep the PC awake and check your connection.' : error.message;
