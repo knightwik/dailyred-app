@@ -22,14 +22,19 @@
   <section>
     <h2 id="heading">Set up this device</h2>
     <p id="hint">In your old app, tap <b>Copy transfer</b> beside Recent matches. Paste the code below, or use your private install link to start fresh.</p>
-    <label for="code">Transfer code or private link</label>
+    <label for="code">Transfer code, backup or private link</label>
     <textarea id="code" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste here"></textarea>
+    <div id="local" hidden>
+      <label for="folder">Or choose your local <b>web</b> folder</label>
+      <input type="file" id="folder" webkitdirectory multiple>
+      <small>Only required files are read. They stay on this device.</small>
+    </div>
     <button id="start" disabled>Set up Daily Red</button>
     <progress hidden max="1" value="0"></progress>
     <p role="status" id="status">Preparing offline storage…</p>
     <a href="./" id="back" hidden>Back to Daily Red</a>
   </section>
-  <small>The game files and your record stay on this device. Keep the transfer code private.</small>
+  <small>Keep transfer codes private. Your record is saved on this device.</small>
 </main>
 </body>
 </html>

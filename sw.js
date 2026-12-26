@@ -1,6 +1,6 @@
 // Only the launcher is published. Private files come from this device's cache.
 const ROOT = new URL('./',self.location.href);
-const SHELL = 'dr-launcher-1:' + ROOT.pathname;
+const SHELL = 'dr-launcher-2:' + ROOT.pathname;
 const POINTER = new URL('active-install',ROOT).href;
 const STORAGE = 'dr-install:' + ROOT.pathname;
 const FILES = ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','setup.css','setup.js','offline.js','transfer.js','release.json'];

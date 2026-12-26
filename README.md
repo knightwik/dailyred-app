@@ -11,11 +11,15 @@ This GitHub Pages site hosts a small offline launcher and file checksums. It con
 3. Paste into the new Home Screen app and tap **Set up Daily Red**. You can also paste a private installer link without a record.
 4. Check the stats, then close and reopen the new icon offline. Keep the old icon until the transfer has been verified.
 
+## Without a tunnel
+
+You can also install or update from Files. Select the web folder from your own matching Daily Red build on the setup page. Select web itself, including game and vendor. In browsers with folder selection, the launcher reads only the listed files, checks each against release.json and installs them locally. No files are uploaded. If you paste a backup or transfer at the same time, the folder supplies the files and the pasted text supplies your stats. The private address is ignored when a folder is selected.
+
 ## After setup
 
 Use **Copy backup** under Recent matches and paste the result into a private note. To restore your stats, paste it under **Update or restore**. This backup contains the record, settings and up to ten matches. It excludes the private installer address and the installed files. If device storage is cleared, set up the files again before restoring the record.
 
-Install a new private build through **Update or restore** with its new private address. This preserves the existing stats and the Home Screen icon. No running PC or tunnel is needed for ordinary play. Keep the same Pages origin, path and manifest ID.
+Install a new private build through **Update or restore** using the matching local web folder or its new private address. This preserves the existing stats and the Home Screen icon. No running PC or tunnel is needed for ordinary play. Keep the same Pages origin, path and manifest ID.
 
 ## Maintenance
 

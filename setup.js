@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 const start = $('start'), code = $('code'), status = $('status'), progress = document.querySelector('progress');
+const folder = $('folder');
+$('local').hidden = !('webkitdirectory' in folder);
 const root = new URL('./',location.href);
 const pointer = new URL('active-install',root).href;
 const prefix = 'dr-files:' + root.pathname + ':';
@@ -27,7 +29,7 @@ async function prepare(){
       start.textContent = 'Apply';
     } else {
       installed = null;
-      $('hint').textContent = 'Some local files are missing. Paste your private link to repair them. Your stats stay on this device.';
+      $('hint').textContent = 'Some files are missing. Select the game files again to repair them. Your stats stay on this device.';
     }
   }
   status.textContent = '';
@@ -69,8 +71,21 @@ function checkedData(data){
   }
   return result;
 }
-async function install(source){
-  if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/[a-f0-9]{64}\/$/.test(source)) throw Error('Paste the full private link or transfer code.');
+function localFiles(){
+  if(!folder.files.length) return null;
+  const files = new Map();
+  for(const file of folder.files){
+    const path = file.webkitRelativePath;
+    const split = path.indexOf('/');
+    if(split < 1) throw Error('Select the web folder with its subfolders.');
+    files.set(path.slice(split+1),file);
+  }
+  if(release.files.some(([path])=>!files.has(path))) throw Error('Select the complete DailyRed web folder, including game and vendor.');
+  return files;
+}
+
+async function install(source,local){
+  if(!local && !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/[a-f0-9]{64}\/$/.test(source)) throw Error('Paste the full private link or transfer code.');
   const name = prefix + release.version + '-' + crypto.randomUUID();
   const cache = await caches.open(name);
   progress.hidden=false;
@@ -83,9 +98,14 @@ async function install(source){
     const worker = async()=>{
       while(files.length){
         const [path,hash,type] = files.shift();
-        const response=await fetch(source+path,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal,cache:'no-store'});
-        if(!response.ok) throw Error('The private link is unavailable. Check that your PC is online.');
-        const bytes=await response.arrayBuffer();
+        let bytes;
+        if(local){
+          bytes=await local.get(path).arrayBuffer();
+        } else {
+          const response=await fetch(source+path,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal,cache:'no-store'});
+          if(!response.ok) throw Error('The private link is unavailable. Check that your PC is online.');
+          bytes=await response.arrayBuffer();
+        }
         const digest=await crypto.subtle.digest('SHA-256',bytes);
         const id=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
         if(id!==hash) throw Error('File version mismatch. Reopen the app online and try again.');
@@ -107,16 +127,17 @@ start.onclick = async()=>{
   let staged;
   try {
     const text = code.value.trim();
-    if(!text || text.length>100000) throw Error('Paste a transfer code or link first.');
+    const local = localFiles();
+    if((!text && !local) || text.length>100000) throw Error('Paste a code or link, or choose your local web folder.');
     const packet = text.startsWith('{') ? JSON.parse(text) : {format:'dailyred-1',source:text};
     if(packet.format!=='dailyred-1') throw Error('That is not a Daily Red transfer.');
     const data=packet.data ? checkedData(packet.data) : {};
-    if(!packet.source && !installed) throw Error('Install your files with the private link first. Then restore this backup.');
+    if(!local && !packet.source && !installed) throw Error('Choose your web folder with this backup, or install from your private link first.');
     if(inSafari && !confirm('Safari and Home Screen can have separate storage. Continue in Safari only?')) return;
     const before = Object.fromEntries(Object.keys(data).map(k=>[k,localStorage.getItem('dailyred-'+k)]));
     const replace = ['stats','match-history'].some(k=>before[k] && data[k]!==before[k]);
     if(replace && !confirm('Replace the existing Daily Red record on this device with the pasted backup?')) return;
-    if(packet.source) staged = await install(packet.source);
+    if(local || packet.source) staged = await install(packet.source,local);
     try {
       for(const [k,value] of Object.entries(data)) localStorage.setItem('dailyred-'+k,value);
       if(staged) await storage.put(pointer,new Response(staged));
