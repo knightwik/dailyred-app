@@ -1,0 +1,14 @@
+*
+!.gitignore
+!.nojekyll
+!index.html
+!manifest.webmanifest
+!icon-192.png
+!icon-512.png
+!setup.css
+!setup.js
+!offline.js
+!sw.js
+!transfer.js
+!release.json
+!README.md

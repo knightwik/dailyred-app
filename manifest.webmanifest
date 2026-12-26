@@ -1,0 +1,5 @@
+{
+  "id":"./", "scope":"./", "start_url":"./", "name":"Daily Red", "short_name":"Daily Red",
+  "display":"standalone", "theme_color":"#181522", "background_color":"#181522",
+  "icons":[{"src":"icon-192.png","type":"image/png","sizes":"192x192"},{"src":"icon-512.png","type":"image/png","sizes":"512x512"}]
+}
