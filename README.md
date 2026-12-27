@@ -8,7 +8,7 @@ The app, emulator, Team calculator and offline updates run from GitHub Pages. No
 
 1. Open the link in Safari. Choose Share → Add to Home Screen, then open the icon.
 2. If you already installed the game at this address, open it online once to update. Reopen the same icon if the old launcher is still visible. Keep your site data.
-3. If prompted, choose **Open Daily Red file** and select your matching Daily Red build in Files (`dailyred.gba` or `dailyred.gba.gz`). A stock FireRed ROM does not match the app’s memory layout. You can include your local `red.png`, `team-sprites.png` and `team-sprites-shiny.png` in the same selection for artwork. Without them Team shows names, HP, shiny indicators and speed badges.
+3. Select **Open ZIP or game file** and choose DailyRed-game.zip in Files. If the game is already installed without artwork, select **Import ZIP** on the main menu instead. The app checks the archive locally and stores the game and three images on this device. Standalone dailyred.gba and dailyred.gba.gz files still work.
 4. Let the offline download finish. Use **Update app** for later releases. Clearing site data or changing site addresses may require choosing the game file again.
 
 ## Play

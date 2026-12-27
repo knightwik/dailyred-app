@@ -709,7 +709,7 @@ kbd {
 #menu-title { font-size: clamp(24px,11cqh,44px); }
 #local-files { position:relative; display:grid; justify-items:center; gap:18px }
 #local-files .button {display:block; overflow:hidden;}
-#game-input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+#game-input, #art-input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
 #local-files .button:focus-within {outline:3px solid white;}
 #team-choices {display:flex; justify-content:center; flex-wrap:wrap; gap:8px; position:relative}
 #team-choices .button {min-height:44px; padding:8px clamp(9px,3cqw,20px); border-radius:10px; font-size:clamp(15px,4.8cqw,22px)}
@@ -797,3 +797,10 @@ html:not(.has-sprites) .team-mon {padding-top:25px;}
  .calc-move-top {font-size:12px; flex-wrap:wrap; gap:2px 6px;}
  .calc-damage {font-size:13px;}
 }
+
+#art-import { position:relative; order:1; }
+#art-import label { position:relative; display:inline-flex; align-items:center; min-height:44px; padding:6px 18px; background:#ffffff10; border:1px solid #ffffff38; font:600 14px var(--font-body); }
+#art-import label:focus-within { outline:3px solid white; }
+#art-note { margin:0; font-size:12px; }
+.card-title:has(#art-import:not([hidden])) { gap:min(2cqh,10px); overflow:auto; justify-content:safe center; }
+.card-title:has(#art-import:not([hidden])) > * { flex-shrink:0; }

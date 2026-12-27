@@ -30,11 +30,15 @@
             <img class="red-sprite" hidden width="64" height="64" alt="RED">
             <strong id="menu-title" class="card-heading">Daily Red</strong>
             <div id="local-files" hidden>
-              <label class="button button-play">Open Daily Red file<input type="file" id="game-input" multiple></label>
-              <p class="card-note" id="local-note" role="status">Choose your dailyred.gba or dailyred.gba.gz. It stays on this device.</p>
+              <label class="button button-play">Open ZIP or game file<input type="file" id="game-input" multiple></label>
+              <p class="card-note" id="local-note" role="status">Choose DailyRed-game.zip for the game and sprites. Files stay on this device.</p>
             </div>
             <div id="team-choices" hidden><button class="button button-play" id="play" type="button">Today’s team</button></div>
             <form id="custom-seed-form" hidden><input id="custom-seed" type="text" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" placeholder="Enter seed" aria-label="Custom seed" required><button class="button" type="submit">Play seed</button></form>
+            <div id="art-import" hidden>
+              <label class="button">Import ZIP<input type="file" id="art-input" multiple aria-label="Import ZIP or missing artwork"></label>
+              <p id="art-note" role="status"></p>
+            </div>
           </div>
           <div class="card card-loading" role="status" aria-live="polite">
             <p class="card-heading" id="loading-text">Loading game</p>
