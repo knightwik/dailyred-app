@@ -1,8 +1,11 @@
-const VERSION = 'dailyred-offline-v32';
+const VERSION = 'dailyred-offline-v33';
 const ROOT = new URL('./', self.location.href);
 const CACHE = VERSION + ':' + ROOT.pathname;
 const FILES = [
   "./",
+  "icons/icon-sparkle-180.png",
+  "icons/icon-sparkle-192.png",
+  "icons/icon-sparkle-512.png",
   "index.html",
   "offline.js",
   "style.css",
@@ -27,9 +30,7 @@ const FILES = [
   "vendor/nostalgist.js",
   "vendor/pixelify-sans.OFL.txt",
   "vendor/pixelify-sans.woff2",
-  "manifest.webmanifest",
-  "icon-192.png",
-  "icon-512.png"
+  "manifest.webmanifest"
 ];
 let progress = {type:'dailyred-update',done:0,total:FILES.length};
 let downloadTask;

@@ -1,4 +1,4 @@
-const VERSION = 'v32';
+const VERSION = 'v33';
 const status = document.getElementById('offline-status');
 const retry = document.getElementById('offline-retry');
 let preparing = false;

@@ -4,6 +4,10 @@
 !README.md
 !sw.js
 !vendor/
+!icons/
+!icons/icon-sparkle-180.png
+!icons/icon-sparkle-192.png
+!icons/icon-sparkle-512.png
 !index.html
 !offline.js
 !style.css
@@ -29,5 +33,3 @@
 !vendor/pixelify-sans.OFL.txt
 !vendor/pixelify-sans.woff2
 !manifest.webmanifest
-!icon-192.png
-!icon-512.png
