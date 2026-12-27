@@ -1,29 +1,24 @@
-# Daily Red phone launcher
+# Daily Red
 
-[Open the launcher](https://knightwik.github.io/dailyred-app/)
+[Open Daily Red](https://knightwik.github.io/dailyred-app/)
 
-This GitHub Pages site hosts a small offline launcher and file checksums. It contains no game, emulator binaries, private install link, or player records. A new device needs its own initial file transfer.
+The app, emulator, Team calculator and offline updates run from GitHub Pages. No install code, private link or PC connection is required. The game and its artwork are supplied locally and stay on your device.
 
-## First use on iPhone
+## iPhone
 
-Open the private first-launch link in Safari with the PC installer running. The launcher verifies and loads the files automatically. Add the site to your Home Screen and open the new icon within 30 minutes. The link fragment is removed immediately. The Home Screen app can use the short-lived installer cookie once. Keep the private link to yourself.
+1. Open the link in Safari. Choose Share → Add to Home Screen, then open the icon.
+2. If you already installed the game at this address, open it online once to update. Reopen the same icon if the old launcher is still visible. Keep your site data.
+3. If prompted, choose **Open Daily Red file** and select your matching Daily Red build in Files (`dailyred.gba` or `dailyred.gba.gz`). A stock FireRed ROM does not match the app’s memory layout. You can include your local `red.png`, `team-sprites.png` and `team-sprites-shiny.png` in the same selection for artwork. Without them Team shows names, HP, shiny indicators and speed badges.
+4. Let the offline download finish. Use **Update app** for later releases. Clearing site data or changing site addresses may require choosing the game file again.
 
-Once installed, the permanent address and Home Screen icon launch the game directly, including offline. A new browser without files needs the private launch link or the local files. If automatic loading is unavailable, choose **Transfer or restore**.
+## Play
 
-To bring across an older record, open the previous Daily Red app, update it to v30 or later and tap **Copy transfer** beside Recent matches. In the new app, use **Update or restore** and paste the code. Keep the old app until you have verified the record.
+Today's team follows the local calendar. Replay it anytime, select Random team, or enter a seed. **Retry** replays the current team. **Seed** copies its number.
 
-## Without a tunnel
+Open **Team** during a battle to pause and compare damage dealt and taken. Select any party member or opponent. Expand a move for PP, power, effects and rolls. Speed arrows compare your team with the active opponent before move priority. The game keeps speed, audio and touch preferences. It does not maintain battle history, streaks or results.
 
-You can also install or update from Files. Select the web folder from your own matching Daily Red build under **Transfer or restore**. Select web itself, including game and vendor. In browsers with folder selection, the launcher reads only the listed files, checks each against release.json and installs them locally. No files are uploaded. If you paste a backup or transfer at the same time, the folder supplies the files and the pasted text supplies your stats. The private address is ignored when a folder is selected.
+## Maintaining this release
 
-## Backups and updates
+Serve this folder as static files on localhost. The site runs from a subdirectory on GitHub Pages. Keep the manifest id and scope stable and update the versions in both sw.js and offline.js for every release. Cache names are scoped to the URL path because other apps use this origin. Preserve dr-media, dr-files and dr-install for existing installations. Test an update, a fresh install, a real battle and an offline reload before publishing. Keep personal game files, artwork and saves out of Git.
 
-Use **Copy backup** under Recent matches and paste the result into a private note. To restore your stats, paste it under **Update or restore**. This backup contains the record, settings and up to ten matches. It excludes the private installer address and the installed files. If device storage is cleared, set up the files again before restoring the record.
-
-Install a new private build through **Update or restore** using the matching local web folder or its new private address. This preserves the existing stats and the Home Screen icon. No running PC or tunnel is needed for ordinary play. Keep the same Pages origin, path and manifest ID.
-
-## Maintenance
-
-Only commit the launcher files here. On each private build change, regenerate release.json from the local installation with the local manifest script. Increment the launcher cache version in sw.js on every release, including checksum updates. The launcher stages files in a new device cache, verifies all hashes, then switches to it. The old cache remains active on download failure. Only the launcher cache is refreshed by the service worker. Keep cache and storage names specific to this app. Other sites on this Pages origin share browser storage.
-
-Never commit personal data, transfer codes, recordings, ROMs, game art, emulator files, or tunnel URLs.
+Based on [amoi-builds/dailyred](https://github.com/amoi-builds/dailyred). See [software credits and licenses](licenses.txt).

@@ -1,40 +1,67 @@
-// Only the launcher is published. Private files come from this device's cache.
-const ROOT = new URL('./',self.location.href);
-const SHELL = 'dr-launcher-3:' + ROOT.pathname;
-const POINTER = new URL('active-install',ROOT).href;
-const STORAGE = 'dr-install:' + ROOT.pathname;
-const FILES = ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','setup.css','setup.js','handoff.js','offline.js','transfer.js','release.json'];
-self.addEventListener('install', e=>e.waitUntil((async()=>{
-  const shell = await caches.open(SHELL);
-  await shell.addAll(FILES.map(path=>new Request(new URL(path,ROOT),{cache:'reload'})));
-  await self.skipWaiting();
-})()));
-self.addEventListener('activate', e=>e.waitUntil((async()=>{
-  await self.clients.claim();
-  for(const name of await caches.keys()){
-    if(name.startsWith('dr-launcher-') && name.endsWith(':'+ROOT.pathname) && name!==SHELL) await caches.delete(name);
-  }
-})()));
-self.addEventListener('fetch', e=>{
-  const url = new URL(e.request.url);
-  if(e.request.method!=='GET'||!url.href.startsWith(ROOT.href)) return;
-  e.respondWith(serve(url,e.request));
-});
-async function serve(url,request){
-  const path = url.pathname.slice(ROOT.pathname.length) || 'index.html';
-  if(path==='__phone_handoff__/') return new Response('<!doctype html><title>Daily Red</title>',{
-    headers:{'Content-Type':'text/html','Cache-Control':'no-store',"Content-Security-Policy":"default-src 'none'"}
-  });
-  const shell = await caches.open(SHELL);
-  const local = name=>shell.match(new URL(name,ROOT).href);
-  if(path==='index.html' && url.searchParams.has('setup')) return await local('index.html') || fetch(request);
-  if(path!=='index.html' && FILES.includes(path)) return await local(path) || fetch(request);
-  const pointer = await (await caches.open(STORAGE)).match(POINTER);
-  if(pointer){
-    const active = await pointer.text();
-    const response = await (await caches.open(active)).match(new URL(path,ROOT).href);
-    if(response) return response;
-  }
-  if(path==='index.html') return await local(path) || fetch(request);
-  return new Response('Missing local file',{status:404});
+const VERSION = 'dailyred-offline-v31';
+const ROOT = new URL('./', self.location.href);
+const CACHE = VERSION + ':' + ROOT.pathname;
+const FILES = [
+  "./",
+  "index.html",
+  "offline.js",
+  "style.css",
+  "app.js",
+  "daily.js",
+  "team-reference.js",
+  "game-files.js",
+  "game-link.js",
+  "local-game.js",
+  "team.js",
+  "damage.js",
+  "damage-panel.js",
+  "emulator-performance.js",
+  "touch-controls.js",
+  "rom-config.js",
+  "licenses.txt",
+  "vendor/damage-calc.LICENSE.txt",
+  "vendor/damage-calc.js",
+  "vendor/mgba_libretro.js",
+  "vendor/mgba_libretro.wasm",
+  "vendor/nostalgist.LICENSE.txt",
+  "vendor/nostalgist.js",
+  "vendor/pixelify-sans.OFL.txt",
+  "vendor/pixelify-sans.woff2",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png"
+];
+let progress = {type:'dailyred-update',done:0,total:FILES.length};
+let downloadTask;
+async function announce(){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage(progress);}
+function download(){
+ if(downloadTask)return downloadTask;
+ downloadTask=(async()=>{try{const cache=await caches.open(CACHE);progress={type:'dailyred-update',done:0,total:FILES.length};await announce();for(const path of FILES){const url=new URL(path,ROOT);const response=await fetch(new Request(url,{cache:'reload'}));if(!response.ok)throw Error('Download failed');await cache.put(url,response);progress.done++;await announce();}await self.skipWaiting();}catch(error){await caches.delete(CACHE);downloadTask=null;progress.error=true;await announce();throw error;}})();return downloadTask;
 }
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ // Older clients have no update button: bootstrap this feature automatically.
+ const keys=await caches.keys();const previous=keys.some(key=>key.startsWith('dailyred-offline-')&&key.endsWith(':'+ROOT.pathname)&&key!==CACHE);
+ const oldClient=keys.some(key=>key.startsWith('dailyred-offline-v16:')&&key.endsWith(':'+ROOT.pathname));
+ if(!previous||oldClient)await download();
+})()));
+self.addEventListener('message',event=>{if(event.data?.type==='download-update')event.waitUntil(download().catch(()=>{}));if(event.data?.type==='query-update')event.source?.postMessage(progress);});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    // A waiting worker can activate when the last old window closes.
+    if (!(await (await caches.open(CACHE)).match(ROOT.href))) await download();
+    for (const key of await caches.keys()) {
+      if ((key.startsWith('dailyred-offline-') || key.startsWith('dr-launcher-')) && key.endsWith(':'+ROOT.pathname) && key !== CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    // Practice query strings use the same cached app shell; the page still sees its original URL.
+    if (event.request.mode === 'navigate') return (await cache.match(ROOT.href)) || fetch(event.request);
+    return (await cache.match(event.request, {ignoreSearch:true})) || fetch(event.request);
+  })());
+});

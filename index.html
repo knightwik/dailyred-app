@@ -3,34 +3,129 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#181522">
-  <meta name="referrer" content="no-referrer">
   <title>Daily Red</title>
+  <meta name="description" content="Play today's team, a random team or a seed of your choice.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#243241">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="icon" href="icon-192.png">
-  <link rel="stylesheet" href="setup.css">
-  <script type="module" src="setup.js"></script>
+  <script type="module" src="offline.js"></script>
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="preload" href="vendor/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-<main>
-  <header><img width="48" height="48" alt="" src="icon-192.png"><h1>Daily Red</h1></header>
-  <section id="manual" hidden>
-    <h2 id="heading">Update or restore</h2>
-    <p id="hint">Paste your backup or use Copy transfer in your old app.</p>
-    <label for="code">Transfer code, backup or private link</label>
-    <textarea id="code" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste here"></textarea>
-    <div id="local" hidden>
-      <label for="folder">Or choose your local <b>web</b> folder</label>
-      <input type="file" id="folder" webkitdirectory multiple>
-      <small>Only required files are read. They stay on this device.</small>
-    </div>
-    <button id="start" disabled>Apply</button>
-    <a href="./" id="back">Back to Daily Red</a>
-  </section>
-  <progress hidden max="1" value="0"></progress>
-  <p role="status" id="status">Opening Daily Red…</p>
-  <a id="recover" href="./?setup=1" hidden>Transfer or restore</a>
-</main>
+  <main class="app" data-state="title">
+    <header class="masthead">
+      <h1 class="title">Daily Red</h1>
+    </header>
+
+    <section class="console" id="console" aria-label="Game">
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <div class="card card-title">
+            <div class="snow" aria-hidden="true"></div>
+            <img class="red-sprite" hidden width="64" height="64" alt="RED">
+            <strong id="menu-title" class="card-heading">Daily Red</strong>
+            <div id="local-files" hidden>
+              <label class="button button-play">Open Daily Red file<input type="file" id="game-input" multiple></label>
+              <p class="card-note" id="local-note" role="status">Choose your dailyred.gba or dailyred.gba.gz. It stays on this device.</p>
+            </div>
+            <div id="team-choices" hidden><button class="button button-play" id="play" type="button">Today’s team</button></div>
+            <form id="custom-seed-form" hidden><input id="custom-seed" type="text" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" placeholder="Enter seed" aria-label="Custom seed" required><button class="button" type="submit">Play seed</button></form>
+          </div>
+          <div class="card card-loading" role="status" aria-live="polite">
+            <p class="card-heading" id="loading-text">Loading game</p>
+            <div class="meter"><div class="meter-fill" id="meter"></div></div>
+            <p class="card-note" id="loading-detail"></p>
+          </div>
+          <div class="card card-error" role="alert">
+            <p class="card-heading">The game didn't start</p>
+            <p class="card-note" id="error-text"></p>
+            <button class="button button-play" id="retry" type="button">Try again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="run-controls">
+          <button class="button button-quiet" id="touch-mode" type="button" aria-pressed="false" hidden>Touch mode</button>
+          <div id="practice-options" class="practice-options" role="group" aria-label="Teams" hidden>
+            <button class="button button-quiet" id="practice-restart" type="button" aria-label="Retry same team" hidden>Retry</button>
+            <button class="button button-quiet" id="practice-team-today" type="button">Today's team</button>
+            <button class="button button-quiet" id="practice-team-random" type="button">Random team</button>
+          </div>
+          <button class="button button-quiet" id="back-daily" type="button" hidden>Menu</button>
+        </div>
+        <div class="game-controls">
+          <button class="button button-quiet" id="fullscreen" type="button" hidden disabled>Full screen</button>
+          <button class="button button-quiet" id="team" type="button" hidden disabled>Team</button>
+          <button class="button button-quiet" id="seed-copy-desktop" type="button" hidden>Seed</button>
+          <div class="speed-controls">
+            <button class="button button-quiet" id="speed" type="button" aria-pressed="false" aria-label="Enable 2× speed" hidden>2×</button>
+            <button class="button button-quiet" id="speed4" type="button" aria-pressed="false" hidden>4×</button>
+          </div>
+          <div id="sound-controls" role="group" aria-label="Game audio">
+            <button class="button button-quiet" type="button" id="mute" aria-pressed="false" aria-label="Mute">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+                <path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/>
+                <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+              </svg>
+            </button>
+            <input type="range" id="volume" aria-label="Volume" min="0" max="100" value="100">
+          </div>
+        </div>
+      </div>
+
+      <p class="offline-status" id="offline-status" role="status" hidden></p>
+      <div id="app-update" hidden role="status"><span id="app-update-text">Update available</span><progress id="app-update-progress" max="1" value="0" hidden aria-label="App update download"></progress><button class="button" id="app-update-button" type="button">Update app</button></div><button class="button button-quiet" id="offline-retry" type="button" hidden>Retry offline download</button>
+
+      <dialog id="team-dialog" aria-label="Pokémon team">
+        <div class="team-sheet">
+          <header class="team-heading"><strong id="speed-opponent" hidden></strong><button class="button button-quiet" type="button" data-close-team>Close</button></header>
+          <div class="team-content"><div class="team-roster" role="group" aria-label="Choose a Pokémon"></div><div class="team-detail"></div></div>
+          <footer class="team-bottom"><small>Base stats shown · Speed arrows include battle effects, before move priority</small></footer>
+        </div>
+      </dialog>
+
+      <div class="pad" aria-label="Touch controls">
+        <div class="dpad" aria-label="Directional pad" role="group">
+          <span class="dpad-arm dpad-up"></span>
+          <span class="dpad-arm dpad-left"></span>
+          <span class="dpad-arm dpad-center"></span>
+          <span class="dpad-arm dpad-right"></span>
+          <span class="dpad-arm dpad-down"></span>
+        </div>
+        <div class="face">
+          <button class="pad-button pad-b" type="button" data-button="b">B</button>
+          <button class="pad-button pad-a" type="button" data-button="a">A</button>
+        </div>
+        <div class="meta">
+          <button class="pad-pill" id="seed-copy" type="button" disabled>Seed</button>
+          <button class="pad-pill" type="button" data-button="start">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide">
+      <h2 class="guide-heading">Keyboard</h2>
+      <dl class="keys">
+        <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Walk, move the cursor</dd></div>
+        <div><dt><kbd>X</kbd></dt><dd>A button: talk, confirm</dd></div>
+        <div><dt><kbd>Z</kbd></dt><dd>B button: back, cancel</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Start: open the menu</dd></div>
+        <div><dt><kbd>Right Shift</kbd></dt><dd>Select</dd></div>
+      </dl>
+      <p class="guide-note">On a phone or tablet, use the buttons under the screen.</p>
+    </section>
+
+    <footer class="footer">
+      <p>Daily Red is a free, unofficial fan project. It isn't affiliated with or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and all game content are © Nintendo, Creatures Inc. and GAME FREAK inc.</p>
+      <p><a href="licenses.txt">Licenses</a> · <a href="https://github.com/amoi-builds/dailyred">Source</a></p>
+    </footer>
+  </main>
 </body>
 </html>
