@@ -1,4 +1,4 @@
-const VERSION = 'dailyred-offline-v33';
+const VERSION = 'dailyred-offline-v34';
 const ROOT = new URL('./', self.location.href);
 const CACHE = VERSION + ':' + ROOT.pathname;
 const FILES = [

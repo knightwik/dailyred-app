@@ -1,9 +1,64 @@
 import {damageFor,statusName,matchupSpeeds} from './damage.js';
 const pct=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const typeItems = {
+  'Silk Scarf':'Normal', 'Black Belt':'Fighting', 'Sharp Beak':'Flying',
+  'Poison Barb':'Poison', 'Soft Sand':'Ground', 'Hard Stone':'Rock',
+  Silverpowder:'Bug', 'Spell Tag':'Ghost', 'Metal Coat':'Steel',
+  Charcoal:'Fire', 'Mystic Water':'Water', 'Miracle Seed':'Grass', Magnet:'Electric',
+  Twistedspoon:'Psychic', Nevermeltice:'Ice', 'Dragon Fang':'Dragon', Blackglasses:'Dark'
+};
+const itemEffects = {
+  Leftovers:'Heals 6.25% each turn',
+  'Shell Bell':'Heals ⅛ of damage dealt',
+  'Choice Band':'+50% Attack, locks one move',
+  'Quick Claw':'20% to go first at equal priority',
+  "King'S Rock":'10% flinch on eligible hits',
+  'Scope Lens':'+1 critical hit stage',
+  Brightpowder:'Cuts foe accuracy by 10%',
+  'Focus Band':'10% to survive a KO hit',
+  'White Herb':'Clears stat drops once',
+  'Mental Herb':'Cures infatuation once',
+  'Lum Berry':'Cures status or confusion once',
+  'Chesto Berry':'Wakes the holder once',
+  'Liechi Berry':'+1 Attack at ≤25% HP',
+  'Salac Berry':'+1 Speed at ≤25% HP',
+  'Petaya Berry':'+1 Sp. Atk at ≤25% HP',
+  'Light Ball':'Doubles Pikachu’s Sp. Atk'
+};
+const itemNames = {"King'S Rock":"King’s Rock",Twistedspoon:'Twisted Spoon',Blackglasses:'Black Glasses',
+  Nevermeltice:'Never-Melt Ice',Silverpowder:'Silver Powder',Brightpowder:'Bright Powder'};
+
+export function heldItem(mon) {
+  const item=mon.item;
+  if (!item || item==='None') return '<div class="held-item">No held item</div>';
+  const effect = typeItems[item] ? '+10% '+typeItems[item]+' move power' :
+    item==='Sitrus Berry' ? 'Heals '+pct(30/mon.maxHp)+' at ≤50% HP' : itemEffects[item];
+  return '<div class="held-item"><b>'+esc(itemNames[item] || item)+'</b>'+
+    (effect ? '<small>'+esc(effect)+'</small>' : '')+'</div>';
+}
+
+const statLabels = ['', 'Atk', 'Def', 'Spe', 'SpA', 'SpD', 'Acc', 'Eva'];
+const fullNames = ['', 'Attack', 'Defense', 'Speed', 'Special Attack', 'Special Defense', 'Accuracy', 'Evasion'];
+function changes(mon) {
+  return statLabels.map((label,i)=>{
+    const n=mon.stages?.[i];
+    if (!label || !Number.isInteger(n) || !n || Math.abs(n)>6) return '';
+    const signed=(n>0?'+':'')+n;
+    return '<b class="stage '+(n>0?'up':'down')+'" title="'+fullNames[i]+' '+signed+'">'+label+' '+signed+'</b>';
+  }).join('');
+}
+
+function matchup(own,foe) {
+  const sides=[own,foe], stages=sides.map(changes);
+  return '<div class="calc-matchup">'+sides.map((mon,i)=>
+    '<section aria-label="'+(i?'Opponent':'Your Pokémon')+'">'+
+      '<div class="combatant"><strong>'+esc(mon.name)+'</strong><span>'+pct(mon.hp/mon.maxHp)+'</span></div>'+
+      heldItem(mon)+(stages.some(Boolean)?'<div class="stage-list" aria-label="Stat stages">'+(stages[i]||'No changes')+'</div>':'')+
+    '</section>').join('')+'</div>';
+}
 function conditions(mon){
- const stages=['','Atk','Def','Spe','SpA','SpD','Acc','Eva'].flatMap((name,i)=>name&&mon.stages?.[i]?[`${name} ${mon.stages[i]>0?'+':''}${mon.stages[i]}`]:[]);
- return [statusName(mon.status1).toUpperCase(),...stages,mon.substituteHp?`Substitute ${pct(mon.substituteHp/mon.maxHp)}`:''].filter(Boolean).join(' · ')||'No status or stat changes';
+ return [statusName(mon.status1).toUpperCase(),mon.substituteHp?`Substitute ${pct(mon.substituteHp/mon.maxHp)}`:''].filter(Boolean).join(' · ')||'No status';
 }
 function hpRange(values,max){
  const range=Array.isArray(values)?values:[values,values];
@@ -36,12 +91,12 @@ export function renderDamagePanel(party,selected,targetIndex,critical,direction=
  const own=party[selected],target=battle.enemy[targetIndex]??battle.enemy[0];
  const {noWeather,weather,a,b}=matchupSpeeds(own,target,battle);
  const incoming=direction===1,attacker=incoming?target:own,defender=incoming?own:target;
- return `<section class="damage-panel" aria-label="Live damage calculator"><div class="calc-options"><h4>Damage</h4><select data-calc-target aria-label="Opponent">${battle.enemy.map((mon,i)=>`<option value="${i}" ${i===targetIndex?'selected':''}>${esc(mon.name)}${i===battle.enemyActive?' · active':''}${mon.hp===0?' · fainted':''}</option>`).join('')}</select><label><input type="checkbox" data-calc-crit ${critical?'checked':''}> Crit</label></div>
-  <div class="calc-matchup"><span>${esc(own.name)} <b>${pct(own.hp/own.maxHp)}</b> · Foe <b>${pct(target.hp/target.maxHp)}</b></span><span>${a===b?'Speed tie':a>b?'You’re faster':'Foe is faster'}</span></div>
+ return `<section class="damage-panel" aria-label="Live damage calculator"><div class="calc-options"><h4 class="speed-summary">${a===b?'Speed tie':a>b?'You’re faster':'Foe is faster'}</h4><select data-calc-target aria-label="Opponent">${battle.enemy.map((mon,i)=>`<option value="${i}" ${i===targetIndex?'selected':''}>${esc(mon.name)}${i===battle.enemyActive?' · active':''}${mon.hp===0?' · fainted':''}</option>`).join('')}</select><label><input type="checkbox" data-calc-crit ${critical?'checked':''}> Crit</label></div>
+  ${matchup(own,target)}
   <div class="calc-tabs" role="group" aria-label="Damage direction"><button type="button" data-calc-direction="0" aria-pressed="${!incoming}">Dealt</button><button type="button" data-calc-direction="1" aria-pressed="${incoming}">Taken</button></div>
   <div class="calc-move-list" aria-label="${incoming?'Incoming':'Outgoing'} damage">${attacker.moves.map(slot=>row(attacker,defender,slot,battle,incoming?1:0,critical,explainMove)).join('')}</div>
   <details class="calc-context"><summary>Battle conditions & calculation details</summary><p>${weather??'No weather'}${noWeather?' (ability suppression)':''}. You: ${esc(conditions(own))}. Opponent: ${esc(conditions(target))}.</p>
-  <p>Opponent: ${esc(target.types.join(' / '))} · ${esc(target.ability)} · ${esc(target.item)}. Speed ${a} vs ${b}, before move priority.</p>
+  <p>Opponent: ${esc(target.types.join(' / '))} · ${esc(target.ability)}. Speed ${a} vs ${b}, before move priority.</p>
   <p>${battle.sides?.map((side,i)=>`${i?'Foe':'You'}: ${[side.isReflect?'Reflect':'',side.isLightScreen?'Light Screen':''].filter(Boolean).join(', ')||'no screens'}`).join(' · ')??''}.</p>
   <p>Damage and averages are percentages of the target’s maximum HP. KO is the chance on a successful hit, using remaining HP. ${critical?'Critical-hit scenario.':'Normal hits; random criticals excluded.'} Refreshed when Team opens; battle stays paused.</p>
   ${selected!==party.activeIndex||targetIndex!==battle.enemyActive?'<p>Bench previews exclude switch-in effects.</p>':''}
